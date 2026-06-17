@@ -1,0 +1,21 @@
+# Virtual Environments
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook Cache
+.ipynb_checkpoints/
+
+# Datasets (Do not push heavy data to GitHub)
+data/raw/
+data/processed/
+
+# Saved Weights (Model binaries are too large)
+results/saved_models/*.pth
+
+# OS generated files
+.DS_Store
+Thumbs.db
