@@ -4,7 +4,6 @@ import torch.optim as optim
 import random
 import os
 
-# Special tokens matching dataset.py
 PAD_TOKEN = 0
 SOS_TOKEN = 1
 EOS_TOKEN = 2
@@ -21,7 +20,6 @@ def train_seq2seq(encoder, decoder, dataloader, epochs=10, lr=0.001, teacher_for
     encoder_optimizer = optim.Adam(encoder.parameters(), lr=lr)
     decoder_optimizer = optim.Adam(decoder.parameters(), lr=lr)
     
-    # Ignore the <pad> token so the model doesn't get rewarded for just predicting padding
     criterion = nn.CrossEntropyLoss(ignore_index=PAD_TOKEN)
 
     for epoch in range(epochs):
@@ -38,30 +36,23 @@ def train_seq2seq(encoder, decoder, dataloader, epochs=10, lr=0.001, teacher_for
             batch_size = input_tensor.size(0)
             target_length = target_tensor.size(1)
 
-            # 1. Pass sequence through Encoder
             _, encoder_hidden = encoder(input_tensor)
             
-            # 2. Prepare Decoder initial state
             decoder_input = torch.full((batch_size, 1), SOS_TOKEN, dtype=torch.long, device=device)
             decoder_hidden = encoder_hidden
 
             loss = 0
-            # Flip a coin for Teacher Forcing
             use_teacher_forcing = True if random.random() < teacher_forcing_ratio else False
 
-            # 3. Unfold the Decoder step-by-step
             for di in range(target_length):
                 decoder_output, decoder_hidden = decoder(decoder_input, decoder_hidden)
                 
-                # Compare prediction to the actual German word at this position
                 target_word = target_tensor[:, di]
                 loss += criterion(decoder_output, target_word)
 
                 if use_teacher_forcing:
-                    # Feed the ACTUAL target word as the next input
                     decoder_input = target_word.unsqueeze(1) 
                 else:
-                    # Feed the model's PREDICTION as the next input
                     topv, topi = decoder_output.topk(1)
                     decoder_input = topi.detach()
 
@@ -73,7 +64,6 @@ def train_seq2seq(encoder, decoder, dataloader, epochs=10, lr=0.001, teacher_for
 
         print(f"Epoch [{epoch+1}/{epochs}] | Seq2Seq Training Loss: {total_loss/len(dataloader):.4f}")
 
-    # Save weights
     os.makedirs('results/saved_models', exist_ok=True)
     torch.save(encoder.state_dict(), 'results/saved_models/encoder.pth')
     torch.save(decoder.state_dict(), 'results/saved_models/decoder.pth')
@@ -90,7 +80,6 @@ def evaluate_sentence(encoder, decoder, sentence, input_lang, output_lang):
     decoder.eval()
     
     with torch.no_grad():
-        # Clean and Tokenize English Input
         input_indices = [input_lang.word2idx.get(w.lower(), UNK_TOKEN) for w in sentence.split(' ')]
         input_indices.append(EOS_TOKEN)
         input_tensor = torch.tensor(input_indices, dtype=torch.long, device=device).unsqueeze(0)

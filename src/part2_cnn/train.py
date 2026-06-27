@@ -19,7 +19,6 @@ def train_cnn(model, train_loader, val_loader, epochs=10, lr=0.001):
         running_loss = 0.0
         
         for inputs, labels in train_loader:
-            # Push batch to GPU dynamically to save memory
             inputs, labels = inputs.to(device), labels.to(device)
             
             optimizer.zero_grad()
@@ -30,7 +29,6 @@ def train_cnn(model, train_loader, val_loader, epochs=10, lr=0.001):
             optimizer.step()
             running_loss += loss.item()
             
-        # Validation Phase
         model.eval()
         correct = 0
         total = 0
@@ -49,7 +47,6 @@ def train_cnn(model, train_loader, val_loader, epochs=10, lr=0.001):
             best_acc = val_acc
             best_model_state = model.state_dict().copy()
 
-    # Save the best model
     os.makedirs('results/saved_models', exist_ok=True)
     save_path = 'results/saved_models/best_cnn.pth'
     torch.save(best_model_state, save_path)
@@ -81,9 +78,9 @@ def visualize_feature_maps(model, dataloader):
     
     fig, axes = plt.subplots(1, num_maps + 1, figsize=(15, 3))
     
-    img_display = images[0].squeeze(0).numpy() # Just squeeze out the channel dimension
+    img_display = images[0].squeeze(0).numpy() 
     img_display = (img_display * 0.5) + 0.5 
-    axes[0].imshow(img_display, cmap='gray') # Explicitly tell matplotlib it is grayscale
+    axes[0].imshow(img_display, cmap='gray') 
     axes[0].set_title("Original")
     axes[0].axis('off')
 

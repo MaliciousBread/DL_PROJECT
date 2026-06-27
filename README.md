@@ -20,3 +20,4 @@ deep_learning_project/
     ├── part1_mlp/            # MLP Orientés Objet pour les Données Tabulaires
     ├── part2_cnn/            # Opérations mathématiques pures et CNN LeNet pour les Données Spatiales
     └── part3_rnn/            # Architecture Seq2Seq (Encodeur-Décodeur GRU) pour la Traduction de Texte
+

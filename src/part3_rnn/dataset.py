@@ -106,12 +106,10 @@ def get_translation_dataloaders(batch_size=64):
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     print(f"NLP Pipeline utilizing device: {device}")
 
-    # Ensure the raw data folder exists
     os.makedirs('../data/raw', exist_ok=True)
     zip_path = '../data/raw/deu-eng.zip'
     txt_path = '../data/raw/deu.txt'
 
-    # Download the dataset if it doesn't exist (using the standard Tatoeba dataset)
     if not os.path.exists(txt_path):
         if os.path.exists(zip_path):
             print("Found local deu-eng.zip! Extracting offline...")
@@ -124,21 +122,17 @@ def get_translation_dataloaders(batch_size=64):
                 "via your web browser and place the zip file exactly at 'data/raw/deu-eng.zip'."
             )
 
-    # Read and clean the lines
     print("Building vocabulary and filtering sequences...")
     lines = open(txt_path, encoding='utf-8').read().strip().split('\n')
     
     pairs = []
     for l in lines:
-        # The file format is: English \t German \t Attribution
         parts = l.split('\t')
         if len(parts) >= 2:
             pairs.append([normalize_string(parts[0]), normalize_string(parts[1])])
             
-    # Filter by MAX_LENGTH
     pairs = [p for p in pairs if filter_pair(p)]
     
-    # Build Vocabularies
     input_lang = Vocabulary("english")
     output_lang = Vocabulary("german")
     
@@ -149,10 +143,8 @@ def get_translation_dataloaders(batch_size=64):
     print(f"Counted words: {input_lang.n_words} English | {output_lang.n_words} German")
     print(f"Total valid sentence pairs: {len(pairs)}")
 
-    # Create the DataLoader
     dataset = TranslationDataset(pairs, input_lang, output_lang)
     
-    # Note: We do NOT push data to the GPU here. Sequences will be pushed batch-by-batch during training.
     dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, collate_fn=collate_fn)
     
     return dataloader, input_lang, output_lang

@@ -31,7 +31,6 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=0.001, init_strat
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     model = model.to(device)
     
-    # Apply the requested initialization
     model.apply(init_strategy)
     
     criterion = nn.CrossEntropyLoss()
@@ -55,7 +54,6 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=0.001, init_strat
             
             running_loss += loss.item()
             
-        # Validation phase
         model.eval()
         val_loss = 0.0
         with torch.no_grad():
@@ -67,7 +65,6 @@ def train_model(model, train_loader, val_loader, epochs=50, lr=0.001, init_strat
         avg_train_loss = running_loss / len(train_loader)
         avg_val_loss = val_loss / len(val_loader)
         
-        # Save the best model
         if avg_val_loss < best_val_loss:
             best_val_loss = avg_val_loss
             best_model_state = model.state_dict().copy()
